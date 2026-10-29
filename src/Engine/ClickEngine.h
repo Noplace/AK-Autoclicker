@@ -23,6 +23,7 @@ struct ClickConfig {
     bool useFixedPosition = false;
     POINT position{};               // screen pixels, used when useFixedPosition is set
     bool preciseTiming = false;     // spin through the end of each wait: exact spacing, more CPU
+    uint32_t jitterPercent = 0;     // 0-90: each interval is randomly up to this much shorter or longer
     // Most clicks sent in one SendInput call when the interval is shorter than a wakeup. Measured:
     // 4-8 delivers the most clicks/s; very large batches are slower and make Stop less responsive.
     uint32_t maxBatch = 8;
@@ -35,6 +36,7 @@ struct ClickStats {
     uint64_t clicks = 0;
     uint64_t sendCalls = 0;
     double elapsedSeconds = 0.0;
+    int64_t finishedQpc = 0;  // QueryPerformanceCounter value when clicking ended, 0 while running
 };
 
 // Sends mouse clicks from a dedicated high-priority thread. Clicks are scheduled against a fixed

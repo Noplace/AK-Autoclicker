@@ -7,47 +7,59 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 // Radio buttons come first in each group and the control after them has WS_GROUP, so each pair
 // toggles on its own even though an edit box sits between them on screen.
 
-IDD_MAIN DIALOGEX 0, 0, 272, 182
+IDD_MAIN DIALOGEX 0, 0, 272, 238
 STYLE DS_SETFONT | DS_CENTER | WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_MINIMIZEBOX
 EXSTYLE WS_EX_APPWINDOW
 CAPTION "AK Autoclicker"
 FONT 9, "Segoe UI", 400, 0, 0x0
 BEGIN
-    GROUPBOX        "Click interval", IDC_STATIC, 7, 4, 258, 32
-    EDITTEXT        IDC_HOURS, 14, 17, 26, 13, ES_NUMBER | ES_RIGHT | WS_GROUP
-    LTEXT           "hours", IDC_STATIC, 43, 19, 22, 10
-    EDITTEXT        IDC_MINUTES, 68, 17, 26, 13, ES_NUMBER | ES_RIGHT
-    LTEXT           "mins", IDC_STATIC, 97, 19, 18, 10
-    EDITTEXT        IDC_SECONDS, 118, 17, 26, 13, ES_NUMBER | ES_RIGHT
-    LTEXT           "secs", IDC_STATIC, 147, 19, 18, 10
+    GROUPBOX        "Click interval", IDC_STATIC, 7, 4, 258, 62
+    AUTORADIOBUTTON "", IDC_MODE_INTERVAL, 14, 19, 10, 10, WS_GROUP | WS_TABSTOP
+    AUTORADIOBUTTON "", IDC_MODE_CPS, 14, 35, 10, 10
+    EDITTEXT        IDC_HOURS, 26, 17, 24, 13, ES_NUMBER | ES_RIGHT | WS_GROUP
+    LTEXT           "hours", IDC_STATIC, 53, 19, 20, 10
+    EDITTEXT        IDC_MINUTES, 76, 17, 24, 13, ES_NUMBER | ES_RIGHT
+    LTEXT           "mins", IDC_STATIC, 103, 19, 17, 10
+    EDITTEXT        IDC_SECONDS, 122, 17, 24, 13, ES_NUMBER | ES_RIGHT
+    LTEXT           "secs", IDC_STATIC, 149, 19, 17, 10
     EDITTEXT        IDC_MILLISECONDS, 168, 17, 32, 13, ES_NUMBER | ES_RIGHT
     LTEXT           "milliseconds", IDC_STATIC, 203, 19, 56, 10
+    EDITTEXT        IDC_CPS, 26, 33, 40, 13, ES_NUMBER | ES_RIGHT
+    LTEXT           "clicks per second", IDC_STATIC, 69, 35, 64, 10
+    PUSHBUTTON      "Find max speed", IDC_MEASURE, 135, 32, 62, 14
+    LTEXT           "", IDC_MEASURED, 201, 35, 58, 10, SS_NOPREFIX
+    AUTOCHECKBOX    "Randomize timing by", IDC_RANDOM, 14, 51, 80, 10
+    EDITTEXT        IDC_RANDOM_PERCENT, 96, 49, 24, 13, ES_NUMBER | ES_RIGHT
+    LTEXT           "%", IDC_STATIC, 123, 51, 10, 10
 
-    GROUPBOX        "Click options", IDC_STATIC, 7, 40, 126, 48
-    LTEXT           "Mouse button:", IDC_STATIC, 14, 55, 50, 10
-    COMBOBOX        IDC_BUTTON, 68, 53, 58, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
-    LTEXT           "Click type:", IDC_STATIC, 14, 71, 50, 10
-    COMBOBOX        IDC_CLICK_TYPE, 68, 69, 58, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    GROUPBOX        "Click options", IDC_STATIC, 7, 70, 126, 62
+    LTEXT           "Mouse button:", IDC_STATIC, 14, 85, 50, 10
+    COMBOBOX        IDC_BUTTON, 68, 83, 58, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
+    LTEXT           "Click type:", IDC_STATIC, 14, 101, 50, 10
+    COMBOBOX        IDC_CLICK_TYPE, 68, 99, 58, 60, CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP
 
-    GROUPBOX        "Click repeat", IDC_STATIC, 139, 40, 126, 48
-    AUTORADIOBUTTON "Repeat", IDC_REPEAT_TIMES_RADIO, 146, 55, 36, 10, WS_GROUP | WS_TABSTOP
-    AUTORADIOBUTTON "Repeat until stopped", IDC_REPEAT_FOREVER, 146, 71, 110, 10
-    EDITTEXT        IDC_REPEAT_TIMES, 184, 53, 40, 13, ES_NUMBER | ES_RIGHT | WS_GROUP
-    LTEXT           "times", IDC_STATIC, 228, 55, 30, 10
+    GROUPBOX        "Click repeat", IDC_STATIC, 139, 70, 126, 62
+    AUTORADIOBUTTON "Repeat", IDC_REPEAT_TIMES_RADIO, 146, 85, 36, 10, WS_GROUP | WS_TABSTOP
+    AUTORADIOBUTTON "Repeat until stopped", IDC_REPEAT_FOREVER, 146, 101, 110, 10
+    AUTORADIOBUTTON "While hotkey is held", IDC_REPEAT_HOLD, 146, 117, 110, 10
+    EDITTEXT        IDC_REPEAT_TIMES, 184, 83, 40, 13, ES_NUMBER | ES_RIGHT | WS_GROUP
+    LTEXT           "times", IDC_STATIC, 228, 85, 30, 10
 
-    GROUPBOX        "Cursor position", IDC_STATIC, 7, 92, 258, 32
-    AUTORADIOBUTTON "Current location", IDC_POS_CURRENT, 14, 106, 66, 10, WS_GROUP | WS_TABSTOP
-    AUTORADIOBUTTON "", IDC_POS_FIXED, 84, 106, 10, 10
-    PUSHBUTTON      "Pick location", IDC_PICK, 96, 103, 56, 15, WS_GROUP
-    LTEXT           "X", IDC_STATIC, 158, 106, 8, 10
-    EDITTEXT        IDC_X, 167, 104, 36, 13, ES_RIGHT | ES_AUTOHSCROLL
-    LTEXT           "Y", IDC_STATIC, 210, 106, 8, 10
-    EDITTEXT        IDC_Y, 219, 104, 38, 13, ES_RIGHT | ES_AUTOHSCROLL
+    GROUPBOX        "Cursor position", IDC_STATIC, 7, 136, 258, 32
+    AUTORADIOBUTTON "Current location", IDC_POS_CURRENT, 14, 150, 66, 10, WS_GROUP | WS_TABSTOP
+    AUTORADIOBUTTON "", IDC_POS_FIXED, 84, 150, 10, 10
+    PUSHBUTTON      "Pick location", IDC_PICK, 96, 147, 56, 15, WS_GROUP
+    LTEXT           "X", IDC_STATIC, 158, 150, 8, 10
+    EDITTEXT        IDC_X, 167, 148, 36, 13, ES_RIGHT | ES_AUTOHSCROLL
+    LTEXT           "Y", IDC_STATIC, 210, 150, 8, 10
+    EDITTEXT        IDC_Y, 219, 148, 38, 13, ES_RIGHT | ES_AUTOHSCROLL
 
-    PUSHBUTTON      "Start (F6)", IDC_START, 7, 130, 126, 24
-    PUSHBUTTON      "Stop (F6)", IDC_STOP, 139, 130, 126, 24
-    PUSHBUTTON      "Hotkey setting", IDC_HOTKEY_SETTING, 7, 158, 126, 17
-    LTEXT           "Ready", IDC_STATUS, 139, 162, 126, 10, SS_ENDELLIPSIS | SS_NOPREFIX
+    PUSHBUTTON      "Start (F6)", IDC_START, 7, 174, 126, 24
+    PUSHBUTTON      "Stop (F6)", IDC_STOP, 139, 174, 126, 24
+    PUSHBUTTON      "Hotkey setting", IDC_HOTKEY_SETTING, 7, 202, 126, 17
+    AUTOCHECKBOX    "Always on top", IDC_TOPMOST, 139, 205, 62, 10
+    AUTOCHECKBOX    "Hide in tray", IDC_TRAY, 204, 205, 60, 10
+    LTEXT           "Ready", IDC_STATUS, 7, 224, 258, 10, SS_ENDELLIPSIS | SS_NOPREFIX
 END
 
 IDD_HOTKEY DIALOGEX 0, 0, 186, 66

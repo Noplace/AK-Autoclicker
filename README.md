@@ -23,13 +23,16 @@ The executables are written to `bin\x64\Release\`.
 
 ## Using the app
 
-`AKClicker.exe` works like OP Auto Clicker:
+`AKClicker.exe` works like OP Auto Clicker, plus a few extras:
 
-- **Click interval**: hours, minutes, seconds and milliseconds (1 ms minimum).
+- **Click interval**: hours, minutes, seconds and milliseconds (1 ms minimum), or a rate in **clicks per second**.
+- **Find max speed**: clicks a small test window at rising rates (about 3 seconds) and selects the fastest rate this PC delivers without losing or delaying any clicks.
+- **Randomize timing**: makes each interval up to N% shorter or longer while keeping the average rate.
 - **Click options**: left, right or middle button; single or double click.
-- **Click repeat**: a set number of times, or until stopped.
+- **Click repeat**: a set number of times, until stopped, or **while the hotkey is held**.
 - **Cursor position**: wherever the cursor is, or a fixed X/Y. **Pick location** captures the next click anywhere on screen; Esc cancels.
 - **Hotkey**: F6 starts and stops by default; **Hotkey setting** changes it.
+- **Always on top** and **Hide in tray** (minimizing hides the window; click the tray icon to bring it back, right-click for Start/Stop and Exit).
 
 Settings are saved to `%APPDATA%\AKClicker\settings.ini`. Only one copy runs at a time.
 

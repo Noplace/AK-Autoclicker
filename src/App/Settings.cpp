@@ -39,10 +39,11 @@ uint64_t Settings::IntervalMs() const {
 
 ak::ClickConfig Settings::ToClickConfig() const {
     ak::ClickConfig config;
-    config.intervalUs = double(IntervalMs()) * 1000.0;
+    config.intervalUs = useCps ? 1e6 / double(cps) : double(IntervalMs()) * 1000.0;
+    config.jitterPercent = randomTiming ? randomPercent : 0;
     config.button = button;
     config.type = clickType;
-    config.repeatCount = repeatForever ? 0 : repeatTimes;
+    config.repeatCount = repeatMode == RepeatMode::Times ? repeatTimes : 0;
     config.useFixedPosition = fixedPosition;
     config.position = POINT{x, y};
     return config;
@@ -54,19 +55,26 @@ Settings LoadSettings() {
     if (path.empty() || GetFileAttributesW(path.c_str()) == INVALID_FILE_ATTRIBUTES) return s;
 
     constexpr long long kMaxField = 999999;
+    s.useCps = ReadNumber(path, L"UseCps", s.useCps, 0, 1) != 0;
     s.hours = uint32_t(ReadNumber(path, L"Hours", s.hours, 0, kMaxField));
     s.minutes = uint32_t(ReadNumber(path, L"Minutes", s.minutes, 0, kMaxField));
     s.seconds = uint32_t(ReadNumber(path, L"Seconds", s.seconds, 0, kMaxField));
     s.milliseconds = uint32_t(ReadNumber(path, L"Milliseconds", s.milliseconds, 0, kMaxField));
+    s.cps = uint32_t(ReadNumber(path, L"Cps", s.cps, 1, 1000000));
+    s.randomTiming = ReadNumber(path, L"RandomTiming", s.randomTiming, 0, 1) != 0;
+    s.randomPercent = uint32_t(ReadNumber(path, L"RandomPercent", s.randomPercent, 1, 90));
     s.button = ak::MouseButton(ReadNumber(path, L"Button", int(s.button), 0, 2));
     s.clickType = ak::ClickType(ReadNumber(path, L"ClickType", int(s.clickType), 0, 1));
-    s.repeatForever = ReadNumber(path, L"RepeatForever", s.repeatForever, 0, 1) != 0;
+    s.repeatMode = RepeatMode(ReadNumber(path, L"RepeatMode", int(s.repeatMode), 0, 2));
     s.repeatTimes = uint32_t(ReadNumber(path, L"RepeatTimes", s.repeatTimes, 1, 999999999));
     s.fixedPosition = ReadNumber(path, L"FixedPosition", s.fixedPosition, 0, 1) != 0;
     s.x = int(ReadNumber(path, L"X", s.x, -100000, 100000));
     s.y = int(ReadNumber(path, L"Y", s.y, -100000, 100000));
     s.hotkeyVk = UINT(ReadNumber(path, L"HotkeyKey", s.hotkeyVk, 1, 254));
     s.hotkeyMods = UINT(ReadNumber(path, L"HotkeyModifiers", s.hotkeyMods, 0, MOD_ALT | MOD_CONTROL | MOD_SHIFT | MOD_WIN));
+    s.alwaysOnTop = ReadNumber(path, L"AlwaysOnTop", s.alwaysOnTop, 0, 1) != 0;
+    s.hideInTray = ReadNumber(path, L"HideInTray", s.hideInTray, 0, 1) != 0;
+    s.measuredMaxCps = uint32_t(ReadNumber(path, L"MeasuredMaxCps", s.measuredMaxCps, 0, 1000000));
     const long long windowX = ReadNumber(path, L"WindowX", LLONG_MIN, -100000, 100000);
     const long long windowY = ReadNumber(path, L"WindowY", LLONG_MIN, -100000, 100000);
     s.hasWindowPosition = windowX != LLONG_MIN && windowY != LLONG_MIN;
@@ -80,19 +88,26 @@ Settings LoadSettings() {
 void SaveSettings(const Settings& s) {
     const std::wstring path = SettingsPath(true);
     if (path.empty()) return;
+    WriteNumber(path, L"UseCps", s.useCps);
     WriteNumber(path, L"Hours", s.hours);
     WriteNumber(path, L"Minutes", s.minutes);
     WriteNumber(path, L"Seconds", s.seconds);
     WriteNumber(path, L"Milliseconds", s.milliseconds);
+    WriteNumber(path, L"Cps", s.cps);
+    WriteNumber(path, L"RandomTiming", s.randomTiming);
+    WriteNumber(path, L"RandomPercent", s.randomPercent);
     WriteNumber(path, L"Button", int(s.button));
     WriteNumber(path, L"ClickType", int(s.clickType));
-    WriteNumber(path, L"RepeatForever", s.repeatForever);
+    WriteNumber(path, L"RepeatMode", int(s.repeatMode));
     WriteNumber(path, L"RepeatTimes", s.repeatTimes);
     WriteNumber(path, L"FixedPosition", s.fixedPosition);
     WriteNumber(path, L"X", s.x);
     WriteNumber(path, L"Y", s.y);
     WriteNumber(path, L"HotkeyKey", s.hotkeyVk);
     WriteNumber(path, L"HotkeyModifiers", s.hotkeyMods);
+    WriteNumber(path, L"AlwaysOnTop", s.alwaysOnTop);
+    WriteNumber(path, L"HideInTray", s.hideInTray);
+    WriteNumber(path, L"MeasuredMaxCps", s.measuredMaxCps);
     if (s.hasWindowPosition) {
         WriteNumber(path, L"WindowX", s.windowX);
         WriteNumber(path, L"WindowY", s.windowY);

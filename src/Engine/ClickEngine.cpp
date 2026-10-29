@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <random>
 
 #include <timeapi.h>
 
@@ -79,7 +80,9 @@ ClickEngine::~ClickEngine() {
 
 bool ClickEngine::Start(const ClickConfig& config) {
     if (IsRunning() || !timer_ || !stopEvent_) return false;
-    if (!(config.intervalUs >= 1.0) || config.maxBatch == 0 || config.maxBatch > 4096) return false;
+    if (!(config.intervalUs >= 1.0) || config.maxBatch == 0 || config.maxBatch > 4096 || config.jitterPercent > 90) {
+        return false;
+    }
     if (worker_.joinable()) worker_.join();
 
     config_ = config;
@@ -108,6 +111,7 @@ ClickStats ClickEngine::Stats() const {
     stats.clicks = clicks_.load(std::memory_order_relaxed);
     stats.sendCalls = sendCalls_.load(std::memory_order_relaxed);
     const int64_t end = endQpc_.load();
+    stats.finishedQpc = end;
     stats.elapsedSeconds = double((end ? end : QpcNow()) - startQpc_.load()) / double(qpcFrequency_);
     return stats;
 }
@@ -196,18 +200,31 @@ void ClickEngine::Run() {
     uint64_t scheduled = 0;  // clicks scheduled since origin
     uint64_t sent = 0;
 
+    // Random timing: every interval is stretched or shrunk independently, so clicks don't sit on a
+    // fixed grid, while the average rate stays what was asked for.
+    const bool jittered = config_.jitterPercent > 0;
+    const double jitter = double(config_.jitterPercent) / 100.0;
+    std::mt19937 random{uint32_t(origin)};
+    std::uniform_real_distribution<double> spread{-jitter, jitter};
+    double jitteredDeadline = double(origin);
+
     for (;;) {
-        const int64_t deadline = origin + int64_t(double(scheduled) * periodTicks);
+        const int64_t deadline =
+            jittered ? int64_t(jitteredDeadline) : origin + int64_t(double(scheduled) * periodTicks);
         if (!WaitUntil(deadline)) break;
 
         const int64_t now = QpcNow();
         if (now - deadline > maxLagTicks) {
             origin = now;
             scheduled = 0;
+            jitteredDeadline = double(now);
         }
 
-        uint64_t due = uint64_t(double(now - origin) / periodTicks) + 1 - scheduled;
-        due = std::clamp<uint64_t>(due, 1, config_.maxBatch);
+        uint64_t due = 1;
+        if (!jittered) {
+            due = uint64_t(double(now - origin) / periodTicks) + 1 - scheduled;
+            due = std::clamp<uint64_t>(due, 1, config_.maxBatch);
+        }
         if (target) due = std::min(due, target - sent);
 
         if (config_.lockWindow && now >= nextLockCheck) {
@@ -234,6 +251,7 @@ void ClickEngine::Run() {
         }
 
         scheduled += due;
+        if (jittered) jitteredDeadline += periodTicks * (1.0 + spread(random));
         if (target && sent >= target) {
             reason = StopReason::RepeatDone;
             break;

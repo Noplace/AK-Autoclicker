@@ -29,6 +29,7 @@ void PrintUsage() {
         L"  --at <x>,<y>       click at this screen position instead of at the cursor\n"
         L"  --lock <title>     stop as soon as the window with this title is not under the click point\n"
         L"  --precise          exact spacing between clicks (uses more CPU)\n"
+        L"  --random <pct>     make each interval randomly up to pct percent shorter or longer (1-90)\n"
         L"  --batch <n>        most clicks per SendInput call, 1-4096 (default 8)\n"
         L"  --duration <s>     start right away, stop after s seconds and print a summary\n"
         L"  --hotkey <key>     start/stop hotkey, F1-F24 (default F6)\n",
@@ -92,6 +93,9 @@ bool ParseArgs(int argc, wchar_t** argv, Options& options) {
         } else if (arg == L"--batch") {
             ok = value && ParseCount(value, count) && count >= 1 && count <= 4096;
             click.maxBatch = uint32_t(count);
+        } else if (arg == L"--random") {
+            ok = value && ParseCount(value, count) && count >= 1 && count <= 90;
+            click.jitterPercent = uint32_t(count);
         } else if (arg == L"--duration") {
             ok = value && ParseDouble(value, options.durationSeconds);
         } else if (arg == L"--hotkey") {

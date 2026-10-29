@@ -48,8 +48,10 @@
   <ItemGroup>
     <ClInclude Include="resource.h" />
     <ClInclude Include="Settings.h" />
+    <ClInclude Include="SpeedTest.h" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="Settings.cpp" />
+    <ClCompile Include="SpeedTest.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="AKClicker.rc" />
