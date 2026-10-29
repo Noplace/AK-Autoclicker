@@ -1,6 +1,8 @@
 // AK Bench: a window that counts the mouse clicks it actually receives, to measure any autoclicker.
 // Options: --pos <x>,<y>  --size <w>,<h>  --topmost  --report <file> (keeps the latest numbers in a text file)
 
+#include "../Common/version.h"
+
 #include <windows.h>
 #include <shellapi.h>
 
@@ -212,6 +214,9 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int showCommand) {
     wc.lpfnWndProc = WndProc;
     wc.hInstance = instance;
     wc.hCursor = LoadCursorW(nullptr, IDC_ARROW);
+    wc.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(IDI_APP));
+    wc.hIconSm = static_cast<HICON>(LoadImageW(instance, MAKEINTRESOURCEW(IDI_APP), IMAGE_ICON,
+                                               GetSystemMetrics(SM_CXSMICON), GetSystemMetrics(SM_CYSMICON), 0));
     wc.lpszClassName = L"AKBenchWindow";
     RegisterClassExW(&wc);
 

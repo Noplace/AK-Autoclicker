@@ -1,0 +1,8 @@
+#include <windows.h>
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+#define AK_FILE_DESCRIPTION "AK Autoclicker (console)"
+#define AK_INTERNAL_NAME "AKClickerCli"
+#define AK_ORIGINAL_FILENAME "AKClickerCli.exe"
+#include "VersionInfo.rc"

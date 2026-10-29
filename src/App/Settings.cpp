@@ -9,6 +9,15 @@ namespace {
 constexpr wchar_t kSection[] = L"AKClicker";
 
 std::wstring SettingsPath(bool createFolder) {
+    // Portable mode: a settings.ini next to the .exe is used instead of the one in %APPDATA%.
+    wchar_t exe[MAX_PATH];
+    const DWORD exeLength = GetModuleFileNameW(nullptr, exe, MAX_PATH);
+    if (exeLength > 0 && exeLength < MAX_PATH) {
+        const std::wstring exePath(exe, exeLength);
+        const std::wstring portable = exePath.substr(0, exePath.find_last_of(L'\\') + 1) + L"settings.ini";
+        if (GetFileAttributesW(portable.c_str()) != INVALID_FILE_ATTRIBUTES) return portable;
+    }
+
     wchar_t appData[MAX_PATH];
     const DWORD length = GetEnvironmentVariableW(L"APPDATA", appData, MAX_PATH);
     if (length == 0 || length >= MAX_PATH) return {};

@@ -1,0 +1,8 @@
+#include <windows.h>
+
+LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
+
+#define AK_FILE_DESCRIPTION "AK Bench - click speed meter"
+#define AK_INTERNAL_NAME "AKBench"
+#define AK_ORIGINAL_FILENAME "AKBench.exe"
+#include "VersionInfo.rc"

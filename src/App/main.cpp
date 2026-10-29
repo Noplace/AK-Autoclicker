@@ -4,6 +4,7 @@
 #include "Settings.h"
 #include "SpeedTest.h"
 #include "resource.h"
+#include "version.h"
 
 #include <commctrl.h>
 #include <shellapi.h>
@@ -43,6 +44,9 @@ HHOOK g_holdHook = nullptr;  // watches for the hotkey being released in "while 
 
 bool g_inTray = false;
 UINT g_taskbarCreated = 0;
+HICON g_trayIcon = nullptr;
+HICON g_smallIcon = nullptr;
+HICON g_bigIcon = nullptr;
 std::wstring g_status;
 
 // Clicks per second over the last full second while running; negative until one second has passed.
@@ -117,7 +121,8 @@ void AddTrayIcon() {
     NOTIFYICONDATAW data = TrayData();
     data.uFlags = NIF_ICON | NIF_MESSAGE;
     data.uCallbackMessage = WM_APP_TRAY;
-    data.hIcon = LoadIconW(nullptr, IDI_APPLICATION);
+    if (!g_trayIcon) LoadIconMetric(g_instance, MAKEINTRESOURCEW(IDI_APP), LIM_SMALL, &g_trayIcon);
+    data.hIcon = g_trayIcon;
     SetTrayTip(data);
     Shell_NotifyIconW(NIM_ADD, &data);
 }
@@ -579,6 +584,22 @@ void ShowHotkeySetting() {
 
 // --- main dialog -----------------------------------------------------------------------------
 
+// Title bar and taskbar icons at the size the window's current monitor wants.
+void SetWindowIcons() {
+    const UINT dpi = GetDpiForWindow(g_dialog);
+    HICON small = nullptr, big = nullptr;
+    LoadIconWithScaleDown(g_instance, MAKEINTRESOURCEW(IDI_APP), GetSystemMetricsForDpi(SM_CXSMICON, dpi),
+                          GetSystemMetricsForDpi(SM_CYSMICON, dpi), &small);
+    LoadIconWithScaleDown(g_instance, MAKEINTRESOURCEW(IDI_APP), GetSystemMetricsForDpi(SM_CXICON, dpi),
+                          GetSystemMetricsForDpi(SM_CYICON, dpi), &big);
+    SendMessageW(g_dialog, WM_SETICON, ICON_SMALL, LPARAM(small));
+    SendMessageW(g_dialog, WM_SETICON, ICON_BIG, LPARAM(big));
+    if (g_smallIcon) DestroyIcon(g_smallIcon);
+    if (g_bigIcon) DestroyIcon(g_bigIcon);
+    g_smallIcon = small;
+    g_bigIcon = big;
+}
+
 void ApplyAlwaysOnTop() {
     SetWindowPos(g_dialog, g_settings.alwaysOnTop ? HWND_TOPMOST : HWND_NOTOPMOST, 0, 0, 0, 0,
                  SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
@@ -586,6 +607,7 @@ void ApplyAlwaysOnTop() {
 
 void InitDialog(HWND dialog) {
     g_dialog = dialog;
+    SetWindowIcons();
     for (const wchar_t* item : {L"Left", L"Right", L"Middle"}) {
         SendDlgItemMessageW(dialog, IDC_BUTTON, CB_ADDSTRING, 0, LPARAM(item));
     }
@@ -693,6 +715,9 @@ INT_PTR CALLBACK MainDialogProc(HWND dialog, UINT message, WPARAM wParam, LPARAM
         case IDCANCEL: return TRUE;  // Esc must not close the window; the close button sends WM_CLOSE
         }
         break;
+    case WM_DPICHANGED:
+        SetWindowIcons();
+        break;  // the dialog manager still rescales the layout
     case WM_SYSCOMMAND:
         if ((wParam & 0xFFF0) == SC_MINIMIZE && g_settings.hideInTray) {
             HideToTray();

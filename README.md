@@ -19,7 +19,15 @@ Open `AK-Autoclicker.sln` in Visual Studio 2026 (toolset v145) and build `Releas
 MSBuild AK-Autoclicker.sln /p:Configuration=Release /p:Platform=x64
 ```
 
-The executables are written to `bin\x64\Release\`.
+The executables are written to `bin\x64\Release\`. They use the static C runtime, so they run on any Windows 10 or 11 PC without installing anything.
+
+### Release package
+
+```bash
+powershell -ExecutionPolicy Bypass -File tools\build-release.ps1
+```
+
+This rebuilds Release and writes `dist\AK-Autoclicker-<version>-win-x64.zip` with the three programs, this README, the license and an empty `settings.ini`. The version number lives in `src\Common\version.h`. The app icon is drawn by `tools\make-icon.ps1`; run it again after changing the design.
 
 ## Using the app
 
@@ -34,7 +42,7 @@ The executables are written to `bin\x64\Release\`.
 - **Hotkey**: F6 starts and stops by default; **Hotkey setting** changes it.
 - **Always on top** and **Hide in tray** (minimizing hides the window; click the tray icon to bring it back, right-click for Start/Stop and Exit).
 
-Settings are saved to `%APPDATA%\AKClicker\settings.ini`. Only one copy runs at a time.
+Settings are saved to `%APPDATA%\AKClicker\settings.ini`. **Portable mode**: if a `settings.ini` file sits next to `AKClicker.exe` (the release zip includes an empty one), settings are kept there instead, so the folder can be carried on a USB stick. Only one copy runs at a time.
 
 ## Measuring speed
 

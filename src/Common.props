@@ -20,6 +20,10 @@
     <Link>
       <GenerateDebugInformation>true</GenerateDebugInformation>
     </Link>
+    <ResourceCompile>
+      <!-- Lets every project's .rc include VersionInfo.rc and find app.ico. -->
+      <AdditionalIncludeDirectories>$(MSBuildThisFileDirectory)Common;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ResourceCompile>
     <Manifest>
       <!-- Per-monitor DPI awareness so screen coordinates are real pixels on every monitor. -->
       <AdditionalManifestFiles>$(MSBuildThisFileDirectory)Common\app.manifest;%(AdditionalManifestFiles)</AdditionalManifestFiles>
@@ -31,6 +35,9 @@
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
     </ClCompile>
+    <ResourceCompile>
+      <PreprocessorDefinitions>_DEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+    </ResourceCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)'=='Release'">
     <ClCompile>

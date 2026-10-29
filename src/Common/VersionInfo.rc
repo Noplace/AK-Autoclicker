@@ -1,0 +1,39 @@
+// Icon and version resource shared by every program. Include it from a project's .rc after
+// defining AK_FILE_DESCRIPTION, AK_INTERNAL_NAME and AK_ORIGINAL_FILENAME.
+
+#include "version.h"
+
+IDI_APP ICON "app.ico"
+
+VS_VERSION_INFO VERSIONINFO
+ FILEVERSION AK_VERSION_MAJOR, AK_VERSION_MINOR, AK_VERSION_PATCH, 0
+ PRODUCTVERSION AK_VERSION_MAJOR, AK_VERSION_MINOR, AK_VERSION_PATCH, 0
+ FILEFLAGSMASK VS_FFI_FILEFLAGSMASK
+#ifdef _DEBUG
+ FILEFLAGS VS_FF_DEBUG
+#else
+ FILEFLAGS 0x0L
+#endif
+ FILEOS VOS_NT_WINDOWS32
+ FILETYPE VFT_APP
+ FILESUBTYPE VFT2_UNKNOWN
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "Khalid Al-Kooheji"
+            VALUE "FileDescription", AK_FILE_DESCRIPTION
+            VALUE "FileVersion", AK_VERSION_STRING
+            VALUE "InternalName", AK_INTERNAL_NAME
+            VALUE "LegalCopyright", "Copyright (c) 2026 Khalid Al-Kooheji. MIT License."
+            VALUE "OriginalFilename", AK_ORIGINAL_FILENAME
+            VALUE "ProductName", "AK Autoclicker"
+            VALUE "ProductVersion", AK_VERSION_STRING
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

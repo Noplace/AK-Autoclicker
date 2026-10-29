@@ -49,6 +49,9 @@
     <ClCompile Include="main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ResourceCompile Include="AKClickerCli.rc" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\Engine\AKClicker.Engine.vcxproj">
       <Project>{6E1A5B2C-3D4F-4A8B-9C7D-1E2F3A4B5C01}</Project>
     </ProjectReference>

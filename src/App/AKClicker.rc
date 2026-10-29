@@ -4,6 +4,11 @@
 
 LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 
+#define AK_FILE_DESCRIPTION "AK Autoclicker"
+#define AK_INTERNAL_NAME "AKClicker"
+#define AK_ORIGINAL_FILENAME "AKClicker.exe"
+#include "VersionInfo.rc"
+
 // Radio buttons come first in each group and the control after them has WS_GROUP, so each pair
 // toggles on its own even though an edit box sits between them on screen.
 

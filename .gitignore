@@ -29,6 +29,8 @@ x86/
 bld/
 [Bb]in/
 [Oo]bj/
+# Release packages from tools/build-release.ps1
+/dist/
 [Ll]og/
 [Ll]ogs/
 
