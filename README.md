@@ -1,0 +1,42 @@
+# AK Autoclicker
+
+A fast Windows autoclicker written in C++ and Win32 with no runtime dependencies.
+
+## Projects
+
+| Project | Output | What it is |
+| --- | --- | --- |
+| `AKClicker.Engine` | static library | The click engine: a high-priority thread, a high-resolution timer, drift-free scheduling, batched `SendInput` |
+| `AKClicker.Cli` | `AKClickerCli.exe` | Console front end for trying settings and measuring speed |
+| `AKClicker.Bench` | `AKBench.exe` | A window that counts the clicks it actually receives, for measuring any autoclicker |
+
+## Build
+
+Open `AK-Autoclicker.sln` in Visual Studio 2026 (toolset v145) and build `Release|x64`, or from a terminal:
+
+```bash
+MSBuild AK-Autoclicker.sln /p:Configuration=Release /p:Platform=x64
+```
+
+The executables are written to `bin\x64\Release\`.
+
+## Measuring speed
+
+Start `AKBench.exe`, then point the clicker at it:
+
+```bash
+AKClickerCli --cps 2000 --at 520,420 --lock "AK Bench" --duration 3
+```
+
+`--lock` stops clicking as soon as the bench window is no longer under the click point. Run `AKClickerCli --help` to see every option.
+
+## Measured results (first test machine)
+
+| Requested rate | Sent | Received by the bench |
+| --- | --- | --- |
+| 1,000/s (OP Auto Clicker's 1 ms minimum) | 1,000/s | all of them, on time |
+| 2,000/s | 2,000/s | all of them, on time |
+| 2,500/s | 2,500/s | all of them, but some arrive late |
+| unlimited | ~3,000/s | about 16% are dropped by Windows |
+
+When clicks go into a real window, Windows' input pipeline is the limit, not the sender. With no target window, `SendInput` handles 20k–40k events/s. A rate the target can't keep up with makes clicks queue up, so they keep landing after you stop, and at extreme rates Windows drops them.
