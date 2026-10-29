@@ -6,6 +6,7 @@ A fast Windows autoclicker written in C++ and Win32 with no runtime dependencies
 
 | Project | Output | What it is |
 | --- | --- | --- |
+| `AKClicker.App` | `AKClicker.exe` | The autoclicker window (startup project) |
 | `AKClicker.Engine` | static library | The click engine: a high-priority thread, a high-resolution timer, drift-free scheduling, batched `SendInput` |
 | `AKClicker.Cli` | `AKClickerCli.exe` | Console front end for trying settings and measuring speed |
 | `AKClicker.Bench` | `AKBench.exe` | A window that counts the clicks it actually receives, for measuring any autoclicker |
@@ -19,6 +20,18 @@ MSBuild AK-Autoclicker.sln /p:Configuration=Release /p:Platform=x64
 ```
 
 The executables are written to `bin\x64\Release\`.
+
+## Using the app
+
+`AKClicker.exe` works like OP Auto Clicker:
+
+- **Click interval**: hours, minutes, seconds and milliseconds (1 ms minimum).
+- **Click options**: left, right or middle button; single or double click.
+- **Click repeat**: a set number of times, or until stopped.
+- **Cursor position**: wherever the cursor is, or a fixed X/Y. **Pick location** captures the next click anywhere on screen; Esc cancels.
+- **Hotkey**: F6 starts and stops by default; **Hotkey setting** changes it.
+
+Settings are saved to `%APPDATA%\AKClicker\settings.ini`. Only one copy runs at a time.
 
 ## Measuring speed
 
