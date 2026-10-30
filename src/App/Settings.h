@@ -18,6 +18,8 @@ struct Settings {
     uint32_t randomPercent = 20;
     ak::MouseButton button = ak::MouseButton::Left;
     ak::ClickType clickType = ak::ClickType::Single;
+    bool holdPress = false;  // hold each press for holdMs, for games that check the button once per frame
+    uint32_t holdMs = 20;
     RepeatMode repeatMode = RepeatMode::UntilStopped;
     uint32_t repeatTimes = 1;
     bool fixedPosition = false;

@@ -52,6 +52,7 @@ ak::ClickConfig Settings::ToClickConfig() const {
     config.jitterPercent = randomTiming ? randomPercent : 0;
     config.button = button;
     config.type = clickType;
+    config.holdUs = holdPress ? holdMs * 1000 : 0;
     config.repeatCount = repeatMode == RepeatMode::Times ? repeatTimes : 0;
     config.useFixedPosition = fixedPosition;
     config.position = POINT{x, y};
@@ -74,6 +75,8 @@ Settings LoadSettings() {
     s.randomPercent = uint32_t(ReadNumber(path, L"RandomPercent", s.randomPercent, 1, 90));
     s.button = ak::MouseButton(ReadNumber(path, L"Button", int(s.button), 0, 2));
     s.clickType = ak::ClickType(ReadNumber(path, L"ClickType", int(s.clickType), 0, 1));
+    s.holdPress = ReadNumber(path, L"HoldPress", s.holdPress, 0, 1) != 0;
+    s.holdMs = uint32_t(ReadNumber(path, L"HoldMs", s.holdMs, 1, 1000));
     s.repeatMode = RepeatMode(ReadNumber(path, L"RepeatMode", int(s.repeatMode), 0, 2));
     s.repeatTimes = uint32_t(ReadNumber(path, L"RepeatTimes", s.repeatTimes, 1, 999999999));
     s.fixedPosition = ReadNumber(path, L"FixedPosition", s.fixedPosition, 0, 1) != 0;
@@ -107,6 +110,8 @@ void SaveSettings(const Settings& s) {
     WriteNumber(path, L"RandomPercent", s.randomPercent);
     WriteNumber(path, L"Button", int(s.button));
     WriteNumber(path, L"ClickType", int(s.clickType));
+    WriteNumber(path, L"HoldPress", s.holdPress);
+    WriteNumber(path, L"HoldMs", s.holdMs);
     WriteNumber(path, L"RepeatMode", int(s.repeatMode));
     WriteNumber(path, L"RepeatTimes", s.repeatTimes);
     WriteNumber(path, L"FixedPosition", s.fixedPosition);

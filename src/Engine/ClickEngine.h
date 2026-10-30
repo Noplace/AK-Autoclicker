@@ -24,6 +24,10 @@ struct ClickConfig {
     POINT position{};               // screen pixels, used when useFixedPosition is set
     bool preciseTiming = false;     // spin through the end of each wait: exact spacing, more CPU
     uint32_t jitterPercent = 0;     // 0-90: each interval is randomly up to this much shorter or longer
+    // How long each press is held before release, in microseconds; 0 = release at once. Games that
+    // check the button once per frame need about a frame (16 ms at 60 FPS) to see a click. The
+    // button then stays up just as long, so this also caps the rate at 1 / (2 x hold).
+    uint32_t holdUs = 0;
     // Most clicks sent in one SendInput call when the interval is shorter than a wakeup. Measured:
     // 4-8 delivers the most clicks/s; very large batches are slower and make Stop less responsive.
     uint32_t maxBatch = 8;
@@ -59,6 +63,7 @@ public:
 private:
     void Run();
     bool WaitUntil(int64_t deadline);
+    UINT SendHeldClick(int64_t start, bool& stopped);
     bool ClickPointInLockWindow() const;
     void BuildInputs();
 

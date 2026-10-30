@@ -37,6 +37,7 @@ This rebuilds Release and writes `dist\AK-Autoclicker-<version>-win-x64.zip` wit
 - **Find max speed**: clicks a small test window at rising rates (about 3 seconds) and selects the fastest rate this PC delivers without losing or delaying any clicks.
 - **Randomize timing**: makes each interval up to N% shorter or longer while keeping the average rate.
 - **Click options**: left, right or middle button; single or double click.
+- **Hold each click (for games)**: holds every press for N ms (20 by default) and leaves the button up just as long. Many games, including Minecraft Bedrock Edition, check the button once per frame and never see an instant click; with the hold they see every one. This caps the rate at 1000 / (2 × N) clicks per second, for example 25/s at 20 ms. Use about 1.2 frames: 20 ms at 60 FPS, 10 ms at 120 FPS.
 - **Click repeat**: a set number of times, until stopped, or **while the hotkey is held**.
 - **Cursor position**: wherever the cursor is, or a fixed X/Y. **Pick location** captures the next click anywhere on screen; Esc cancels.
 - **Hotkey**: F6 starts and stops by default; **Hotkey setting** changes it.

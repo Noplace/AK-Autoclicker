@@ -18,6 +18,8 @@
 #define IDC_MEASURED            1009
 #define IDC_BUTTON              1010
 #define IDC_CLICK_TYPE          1011
+#define IDC_HOLD                1012
+#define IDC_HOLD_MS             1013
 #define IDC_REPEAT_TIMES_RADIO  1020
 #define IDC_REPEAT_FOREVER      1021
 #define IDC_REPEAT_TIMES        1022

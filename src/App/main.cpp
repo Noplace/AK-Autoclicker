@@ -196,6 +196,8 @@ void WriteControls(const Settings& s) {
     SetDlgItemInt(g_dialog, IDC_RANDOM_PERCENT, s.randomPercent, FALSE);
     SendDlgItemMessageW(g_dialog, IDC_BUTTON, CB_SETCURSEL, WPARAM(s.button), 0);
     SendDlgItemMessageW(g_dialog, IDC_CLICK_TYPE, CB_SETCURSEL, WPARAM(s.clickType), 0);
+    CheckDlgButton(g_dialog, IDC_HOLD, s.holdPress ? BST_CHECKED : BST_UNCHECKED);
+    SetDlgItemInt(g_dialog, IDC_HOLD_MS, s.holdMs, FALSE);
     const int repeatIds[] = {IDC_REPEAT_TIMES_RADIO, IDC_REPEAT_FOREVER, IDC_REPEAT_HOLD};
     for (int i = 0; i < 3; ++i) {
         CheckDlgButton(g_dialog, repeatIds[i], int(s.repeatMode) == i ? BST_CHECKED : BST_UNCHECKED);
@@ -265,6 +267,15 @@ bool ReadControls(Settings& out, std::wstring& error) {
     s.button = ak::MouseButton(SendDlgItemMessageW(g_dialog, IDC_BUTTON, CB_GETCURSEL, 0, 0));
     s.clickType = ak::ClickType(SendDlgItemMessageW(g_dialog, IDC_CLICK_TYPE, CB_GETCURSEL, 0, 0));
 
+    s.holdPress = IsChecked(IDC_HOLD);
+    uint32_t holdMs = 0;
+    const bool holdOk = ReadUnsigned(IDC_HOLD_MS, holdMs) && holdMs >= 1 && holdMs <= 1000;
+    if (holdOk) s.holdMs = holdMs;
+    if (s.holdPress && !holdOk) {
+        error = L"Hold each click needs 1 to 1000 ms";
+        return false;
+    }
+
     s.repeatMode = IsChecked(IDC_REPEAT_TIMES_RADIO) ? RepeatMode::Times
                    : IsChecked(IDC_REPEAT_HOLD)      ? RepeatMode::WhileHeld
                                                      : RepeatMode::UntilStopped;
@@ -297,7 +308,7 @@ bool ReadControls(Settings& out, std::wstring& error) {
 void UpdateControls() {
     const bool running = g_engine.IsRunning();
     const bool editable = !IsBusy();
-    for (int id : {IDC_MODE_INTERVAL, IDC_MODE_CPS, IDC_MEASURE, IDC_RANDOM, IDC_BUTTON, IDC_CLICK_TYPE,
+    for (int id : {IDC_MODE_INTERVAL, IDC_MODE_CPS, IDC_MEASURE, IDC_RANDOM, IDC_BUTTON, IDC_CLICK_TYPE, IDC_HOLD,
                    IDC_REPEAT_TIMES_RADIO, IDC_REPEAT_FOREVER, IDC_REPEAT_HOLD, IDC_POS_CURRENT, IDC_POS_FIXED,
                    IDC_PICK, IDC_START, IDC_HOTKEY_SETTING}) {
         EnableWindow(GetDlgItem(g_dialog, id), editable);
@@ -308,6 +319,7 @@ void UpdateControls() {
     }
     EnableWindow(GetDlgItem(g_dialog, IDC_CPS), editable && cps);
     EnableWindow(GetDlgItem(g_dialog, IDC_RANDOM_PERCENT), editable && IsChecked(IDC_RANDOM));
+    EnableWindow(GetDlgItem(g_dialog, IDC_HOLD_MS), editable && IsChecked(IDC_HOLD));
     EnableWindow(GetDlgItem(g_dialog, IDC_REPEAT_TIMES), editable && IsChecked(IDC_REPEAT_TIMES_RADIO));
     EnableWindow(GetDlgItem(g_dialog, IDC_X), editable && IsChecked(IDC_POS_FIXED));
     EnableWindow(GetDlgItem(g_dialog, IDC_Y), editable && IsChecked(IDC_POS_FIXED));
@@ -619,6 +631,7 @@ void InitDialog(HWND dialog) {
     }
     SendDlgItemMessageW(dialog, IDC_CPS, EM_LIMITTEXT, 7, 0);
     SendDlgItemMessageW(dialog, IDC_RANDOM_PERCENT, EM_LIMITTEXT, 2, 0);
+    SendDlgItemMessageW(dialog, IDC_HOLD_MS, EM_LIMITTEXT, 4, 0);
     SendDlgItemMessageW(dialog, IDC_REPEAT_TIMES, EM_LIMITTEXT, 9, 0);
     SendDlgItemMessageW(dialog, IDC_X, EM_LIMITTEXT, 7, 0);
     SendDlgItemMessageW(dialog, IDC_Y, EM_LIMITTEXT, 7, 0);
@@ -702,6 +715,7 @@ INT_PTR CALLBACK MainDialogProc(HWND dialog, UINT message, WPARAM wParam, LPARAM
         case IDC_MODE_INTERVAL:
         case IDC_MODE_CPS:
         case IDC_RANDOM:
+        case IDC_HOLD:
         case IDC_POS_CURRENT:
         case IDC_POS_FIXED:
             if (HIWORD(wParam) == BN_CLICKED) UpdateControls();

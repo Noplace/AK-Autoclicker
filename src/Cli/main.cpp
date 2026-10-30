@@ -25,6 +25,7 @@ void PrintUsage() {
         L"  --interval <ms>    milliseconds between clicks, fractions allowed (e.g. 0.25)\n"
         L"  --button <b>       left, right or middle (default left)\n"
         L"  --double           double click each time\n"
+        L"  --hold <ms>        hold each press this long, for games that check the button once per frame\n"
         L"  --count <n>        stop after n clicks (default: until stopped)\n"
         L"  --at <x>,<y>       click at this screen position instead of at the cursor\n"
         L"  --lock <title>     stop as soon as the window with this title is not under the click point\n"
@@ -93,6 +94,9 @@ bool ParseArgs(int argc, wchar_t** argv, Options& options) {
         } else if (arg == L"--batch") {
             ok = value && ParseCount(value, count) && count >= 1 && count <= 4096;
             click.maxBatch = uint32_t(count);
+        } else if (arg == L"--hold") {
+            ok = value && ParseDouble(value, number) && number <= 1000.0;
+            click.holdUs = uint32_t(number * 1000.0);
         } else if (arg == L"--random") {
             ok = value && ParseCount(value, count) && count >= 1 && count <= 90;
             click.jitterPercent = uint32_t(count);

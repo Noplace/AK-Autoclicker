@@ -80,7 +80,8 @@ ClickEngine::~ClickEngine() {
 
 bool ClickEngine::Start(const ClickConfig& config) {
     if (IsRunning() || !timer_ || !stopEvent_) return false;
-    if (!(config.intervalUs >= 1.0) || config.maxBatch == 0 || config.maxBatch > 4096 || config.jitterPercent > 90) {
+    if (!(config.intervalUs >= 1.0) || config.maxBatch == 0 || config.maxBatch > 4096 || config.jitterPercent > 90 ||
+        config.holdUs > 1000000) {
         return false;
     }
     if (worker_.joinable()) worker_.join();
@@ -183,11 +184,33 @@ bool ClickEngine::WaitUntil(int64_t deadline) {
     }
 }
 
+// Sends one click with every press held for holdUs, and the button left up as long between the two
+// presses of a double click. Games that read the button state once per frame never notice a press
+// that is released in the same instant. A stop during the click still sends the pending release.
+UINT ClickEngine::SendHeldClick(int64_t start, bool& stopped) {
+    const int64_t holdTicks = int64_t(double(config_.holdUs) * double(qpcFrequency_) / 1e6);
+    UINT inserted = 0;
+    int64_t eventTime = start;
+    for (uint32_t i = 0; i < eventsPerClick_; ++i) {
+        if (i > 0 && !stopped) {
+            eventTime += holdTicks;
+            stopped = !WaitUntil(eventTime);
+        }
+        if (stopped && i % 2 == 0) break;  // no new press after a stop
+        inserted += SendInput(1, &inputs_[i], sizeof(INPUT));
+        sendCalls_.fetch_add(1, std::memory_order_relaxed);
+    }
+    return inserted;
+}
+
 void ClickEngine::Run() {
     SetThreadPriority(GetCurrentThread(), THREAD_PRIORITY_TIME_CRITICAL);
     if (!highResTimer_) timeBeginPeriod(1);
 
-    const double periodTicks = config_.intervalUs * double(qpcFrequency_) / 1e6;
+    // With a hold time, the button also needs to stay up that long between presses, so one click
+    // takes at least two holds (four for a double click) whatever interval was asked for.
+    const double holdUs = double(config_.holdUs);
+    const double periodTicks = std::max(config_.intervalUs, holdUs * eventsPerClick_) * double(qpcFrequency_) / 1e6;
     // Falling further behind than this (a system stall, or a rate the machine can't reach)
     // restarts the schedule instead of firing every missed click in one burst.
     const int64_t maxLagTicks = qpcFrequency_ / 20;
@@ -221,7 +244,7 @@ void ClickEngine::Run() {
         }
 
         uint64_t due = 1;
-        if (!jittered) {
+        if (!jittered && config_.holdUs == 0) {
             due = uint64_t(double(now - origin) / periodTicks) + 1 - scheduled;
             due = std::clamp<uint64_t>(due, 1, config_.maxBatch);
         }
@@ -235,12 +258,17 @@ void ClickEngine::Run() {
             nextLockCheck = now + lockCheckTicks;
         }
 
-        const UINT events = UINT(due * eventsPerClick_);
-        const UINT inserted = SendInput(events, inputs_.data(), sizeof(INPUT));
-        sendCalls_.fetch_add(1, std::memory_order_relaxed);
-        if (inserted % 2) {
-            // Never leave the button held down if only part of the batch got through.
-            SendInput(1, &inputs_[1], sizeof(INPUT));
+        bool stoppedDuringHold = false;
+        UINT inserted = 0;
+        if (config_.holdUs > 0) {
+            inserted = SendHeldClick(now, stoppedDuringHold);
+        } else {
+            inserted = SendInput(UINT(due * eventsPerClick_), inputs_.data(), sizeof(INPUT));
+            sendCalls_.fetch_add(1, std::memory_order_relaxed);
+            if (inserted % 2) {
+                // Never leave the button held down if only part of the batch got through.
+                SendInput(1, &inputs_[1], sizeof(INPUT));
+            }
         }
         sent += inserted / eventsPerClick_;
         clicks_.store(sent, std::memory_order_relaxed);
@@ -249,6 +277,7 @@ void ClickEngine::Run() {
             reason = StopReason::InputBlocked;
             break;
         }
+        if (stoppedDuringHold) break;
 
         scheduled += due;
         if (jittered) jitteredDeadline += periodTicks * (1.0 + spread(random));
